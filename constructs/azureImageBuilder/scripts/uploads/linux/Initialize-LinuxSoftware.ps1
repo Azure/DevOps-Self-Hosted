@@ -158,7 +158,7 @@ function Install-CustomModule {
                 Install-RawModule -ModuleName $foundModule.Name -ModuleVersion $foundModule.Version
             } else {
                 LogInfo('[{0}] Install module with version [{1}] including dependencies' -f $foundModule.Name, $foundModule.Version) -Verbose
-                $foundModule | Install-Module -Force -SkipPublisherCheck -AllowClobber
+                $foundModule | Install-Module -Force -AllowClobber
             }
         }
 
@@ -590,7 +590,6 @@ $Modules = @(
     @{ Name = 'Az.TrafficManager' },
     @{ Name = 'Az.Websites' },
     @{ Name = 'Az.Workloads ' },
-    @{ Name = 'AzureAD' },
     @{ Name = 'ImportExcel' }
 )
 $count = 0
