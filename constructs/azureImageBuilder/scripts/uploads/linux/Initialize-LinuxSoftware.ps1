@@ -26,7 +26,7 @@ function Log {
 
     #>
 
-    Param (
+    param (
         [Parameter(Mandatory = $false)]
         [string] $category = 'Info',
 
@@ -102,7 +102,7 @@ function Install-CustomModule {
     #>
 
     [CmdletBinding(SupportsShouldProcess)]
-    Param (
+    param (
         [Parameter(Mandatory = $true)]
         [Hashtable] $Module,
 
@@ -477,16 +477,119 @@ LogInfo('Import PowerShellGet end')
 ##   Install PowerShell Modules   ##
 ####################################
 $Modules = @(
-    @{ Name = 'Pester'; Version = '5.1.1' },
+    @{ Name = 'Pester'; Version = '5.7.1' },
     @{ Name = 'PSScriptAnalyzer' },
     @{ Name = 'powershell-yaml' },
-    @{ Name = 'Azure.*'; ExcludeModules = @('Azure.Storage') }, # Azure.Storage has AzureRM dependency
     @{ Name = 'Logging' },
     @{ Name = 'PoshRSJob' },
     @{ Name = 'ThreadJob' },
     @{ Name = 'JWTDetails' },
     @{ Name = 'OMSIngestionAPI' },
-    @{ Name = 'Az.*' },
+    @{ Name = 'Az.Accounts' },
+    @{ Name = 'Az.Advisor' },
+    @{ Name = 'Az.Aks' },
+    @{ Name = 'Az.AnalysisServices' },
+    @{ Name = 'Az.ApiManagement' },
+    @{ Name = 'Az.App' },
+    @{ Name = 'Az.AppConfiguration' },
+    @{ Name = 'Az.ApplicationInsights' },
+    @{ Name = 'Az.ArcResourceBridge' },
+    @{ Name = 'Az.ArizeAI' },
+    @{ Name = 'Az.Attestation' },
+    @{ Name = 'Az.Automanage' },
+    @{ Name = 'Az.Automation' },
+    @{ Name = 'Az.Batch' },
+    @{ Name = 'Az.Billing' },
+    @{ Name = 'Az.Cdn' },
+    @{ Name = 'Az.CloudService' },
+    @{ Name = 'Az.CognitiveServices' },
+    @{ Name = 'Az.Compute' },
+    @{ Name = 'Az.ConfidentialLedger' },
+    @{ Name = 'Az.ConnectedMachine' },
+    @{ Name = 'Az.ContainerInstance' },
+    @{ Name = 'Az.ContainerRegistry' },
+    @{ Name = 'Az.CosmosDB' },
+    @{ Name = 'Az.DataBoxEdge' },
+    @{ Name = 'Az.Databricks' },
+    @{ Name = 'Az.DataFactory' },
+    @{ Name = 'Az.DataLakeAnalytics' },
+    @{ Name = 'Az.DataLakeStore' },
+    @{ Name = 'Az.DataMigration' },
+    @{ Name = 'Az.DataProtection' },
+    @{ Name = 'Az.DataShare' },
+    @{ Name = 'Az.DataTransfer' },
+    @{ Name = 'Az.DesktopVirtualization' },
+    @{ Name = 'Az.DevCenter' },
+    @{ Name = 'Az.DeviceRegistry' },
+    @{ Name = 'Az.DevTestLabs' },
+    @{ Name = 'Az.Dns' },
+    @{ Name = 'Az.DnsResolver' },
+    @{ Name = 'Az.ElasticSan' },
+    @{ Name = 'Az.EventGrid' },
+    @{ Name = 'Az.EventHub' },
+    @{ Name = 'Az.Fabric' },
+    @{ Name = 'Az.FirmwareAnalysis' },
+    @{ Name = 'Az.FrontDoor' },
+    @{ Name = 'Az.Functions' },
+    @{ Name = 'Az.HDInsight' },
+    @{ Name = 'Az.HealthcareApis' },
+    @{ Name = 'Az.HealthDataAIServices' },
+    @{ Name = 'Az.ImageBuilder' },
+    @{ Name = 'Az.IotHub' },
+    @{ Name = 'Az.KeyVault' },
+    @{ Name = 'Az.Kusto' },
+    @{ Name = 'Az.LambdaTest' },
+    @{ Name = 'Az.LoadTesting' },
+    @{ Name = 'Az.LogicApp' },
+    @{ Name = 'Az.MachineLearning' },
+    @{ Name = 'Az.MachineLearningServices' },
+    @{ Name = 'Az.Maintenance' },
+    @{ Name = 'Az.ManagedServiceIdentity' },
+    @{ Name = 'Az.ManagedServices' },
+    @{ Name = 'Az.MarketplaceOrdering' },
+    @{ Name = 'Az.Migrate' },
+    @{ Name = 'Az.Monitor' },
+    @{ Name = 'Az.MySql' },
+    @{ Name = 'Az.NetAppFiles' },
+    @{ Name = 'Az.Network' },
+    @{ Name = 'Az.NetworkCloud' },
+    @{ Name = 'Az.Nginx' },
+    @{ Name = 'Az.NotificationHubs' },
+    @{ Name = 'Az.OperationalInsights' },
+    @{ Name = 'Az.Oracle' },
+    @{ Name = 'Az.PolicyInsights' },
+    @{ Name = 'Az.PostgreSql' },
+    @{ Name = 'Az.PowerBIEmbedded' },
+    @{ Name = 'Az.PrivateDns' },
+    @{ Name = 'Az.RecoveryServices' },
+    @{ Name = 'Az.RedisCache' },
+    @{ Name = 'Az.RedisEnterpriseCache' },
+    @{ Name = 'Az.Relay' },
+    @{ Name = 'Az.ResourceGraph' },
+    @{ Name = 'Az.ResourceMover' },
+    @{ Name = 'Az.Resources' },
+    @{ Name = 'Az.Security' },
+    @{ Name = 'Az.SecurityInsights' },
+    @{ Name = 'Az.ServiceBus' },
+    @{ Name = 'Az.ServiceFabric' },
+    @{ Name = 'Az.SignalR' },
+    @{ Name = 'Az.Sql' },
+    @{ Name = 'Az.SqlVirtualMachine' },
+    @{ Name = 'Az.StackHCI' },
+    @{ Name = 'Az.StackHCIVM' },
+    @{ Name = 'Az.Storage' },
+    @{ Name = 'Az.StorageAction' },
+    @{ Name = 'Az.StorageDiscovery' },
+    @{ Name = 'Az.StorageMover' },
+    @{ Name = 'Az.StorageSync' },
+    @{ Name = 'Az.StorageTable' },
+    @{ Name = 'Az.StreamAnalytics' },
+    @{ Name = 'Az.Subscription' },
+    @{ Name = 'Az.Support' },
+    @{ Name = 'Az.Synapse' },
+    @{ Name = 'Az.TrafficManager' },
+    @{ Name = 'Az.Websites' },
+    @{ Name = 'Az.Workloads ' },
     @{ Name = 'AzureAD' },
     @{ Name = 'ImportExcel' }
 )
@@ -502,7 +605,7 @@ $installedModules = Get-Module -ListAvailable
 
 LogInfo('Install-CustomModule start')
 $count = 0
-Foreach ($Module in $Modules) {
+foreach ($Module in $Modules) {
     LogInfo('=====================')
     LogInfo('HANDLING MODULE [{0}] [{1}/{2}]' -f $Module.Name, $count, $Modules.Count)
     LogInfo('=====================')
