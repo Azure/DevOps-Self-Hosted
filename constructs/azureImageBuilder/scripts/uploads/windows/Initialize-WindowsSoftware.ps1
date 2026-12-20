@@ -88,7 +88,8 @@ function Install-CustomModule {
     if ($Module.Name -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*$' -or
         $Module.Version -notmatch '^\d+(\.\d+){1,3}$' -or
         ($Module.Sha256 -and $Module.Sha256 -notmatch '^[a-fA-F0-9]{64}$')) {
-        throw "Module [$($Module.Name)] requires an exact name and stable version; SHA-256 must contain 64 hexadecimal characters when provided."
+        LogError('Module [{0}] requires an exact name and stable version; SHA-256 must contain 64 hexadecimal characters when provided.' -f $Module.Name)
+        return
     }
 
     if ($InstalledModuleList | Where-Object { $_.Name -eq $Module.Name -and $_.Version -eq [version] $Module.Version }) {
@@ -121,7 +122,8 @@ function Install-CustomModule {
     $foundModules = @(Find-Module @moduleImportInputObject -ErrorAction Stop)
     if ($foundModules.Count -ne 1 -or $foundModules[0].Name -ne $Module.Name -or
         [version] $foundModules[0].Version -ne [version] $Module.Version) {
-        throw "Repository result does not match locked module [$($Module.Name) $($Module.Version)]."
+        LogError('Repository result does not match locked module [{0} {1}].' -f $Module.Name, $Module.Version)
+        return
     }
 
     foreach ($foundModule in $foundModules) {
@@ -154,12 +156,12 @@ function Install-CustomModule {
                 foreach ($dependencyName in $Module.Dependencies) {
                     $dependencyModule = @($Modules | Where-Object { $_.Name -eq $dependencyName })
                     if ($dependencyModule.Count -ne 1) {
-                        throw "Module [$($Module.Name)] requires a unique locked dependency [$dependencyName]."
+                        LogError('Module [{0}] requires a unique locked dependency [{1}].' -f $Module.Name, $dependencyName)
                     }
                     Install-CustomModule -Module $dependencyModule[0] -InstalledModuleList (Get-Module -ListAvailable)
                 }
                 if (-not (Get-AreDependenciesAvailable -InstalledModuleList (Get-Module -ListAvailable) -Module $foundModule)) {
-                    throw "Locked dependencies for module [$($Module.Name)] are unavailable."
+                    LogError('Locked dependencies for module [{0}] are unavailable.' -f $Module.Name)
                 }
                 Install-RawModule -ModuleName $foundModule.Name -ModuleVersion $foundModule.Version -Sha256 $Module.Sha256
             }
@@ -174,7 +176,6 @@ function Install-CustomModule {
             LogInfo('[{0}] Module was installed in path [{2}]' -f $installed[0].Name, $installed[0].Version, $installPath) -Verbose
         } else {
             LogError('Installation of module [{0}] failed' -f $foundModule.Name)
-            throw "Installation of module [$($foundModule.Name)] failed."
         }
     }
 }
@@ -247,7 +248,8 @@ function Install-RawModule {
         }
         if ($Sha256) {
             if ((Get-FileHash -LiteralPath $downloadPath -Algorithm SHA256 -ErrorAction Stop).Hash -ne $Sha256) {
-                throw "SHA-256 mismatch for module [$ModuleName] version [$ModuleVersion]."
+                LogError "SHA-256 mismatch for module [$ModuleName] version [$ModuleVersion]."
+                return
             }
         } else {
             LogWarning("No SHA-256 provided for module [$ModuleName] version [$ModuleVersion]; integrity verification is skipped.")
@@ -302,7 +304,6 @@ function Install-RawModule {
         }
     } catch {
         LogError("Installation of module [$ModuleName] failed: $_")
-        throw
     } finally {
         if (Test-Path -LiteralPath $downloadFolder) {
             Remove-Item -LiteralPath $downloadFolder -Recurse -Force -ErrorAction Stop
@@ -347,7 +348,7 @@ function Get-AreDependenciesAvailable {
 
         $dependencyModule = @($Modules | Where-Object { $_.Name -eq $dependencyModuleName })
         if ($dependencyModule.Count -ne 1 -or [version] $dependencyModule[0].Version -lt $dependencyModuleMinimumVersion) {
-            throw "Dependency [$dependencyModuleName] requires a compatible locked version."
+            LogError "Dependency [$dependencyModuleName] requires a compatible locked version."
         }
 
         $matchingModulesByName = $InstalledModuleList | Where-Object { $_.Name -eq $dependencyModuleName }
