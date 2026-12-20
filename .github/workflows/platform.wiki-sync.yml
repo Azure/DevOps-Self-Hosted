@@ -1,8 +1,12 @@
 # NOTE:
-# This pipeline requires a secret 'PLATFORM_REPO_UPDATE_PAT' set up in the GitHub secrets.
-# The secret's value should be a PAT token with the permissions to push to the repository's main branch.
+# Configure the 'wiki-sync' environment to allow deployments from the main branch only.
+# Store 'PLATFORM_REPO_UPDATE_PAT' exclusively in that environment, not as a repository secret.
+# Use a credential with only the access needed to push to this repository's wiki.
 
 name: '.Platform: Sync Docs/Wiki'
+
+permissions:
+  contents: read
 
 on:
   workflow_dispatch:
@@ -23,6 +27,8 @@ env:
 jobs:
   sync-wiki:
     name: Sync docs/wiki to Wiki
+    if: github.ref == 'refs/heads/main'
+    environment: wiki-sync
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Repo
@@ -30,7 +36,7 @@ jobs:
         with:
           repository: ${{ env.wiki_source_repo }}
           path: ${{ env.wiki_source_repo }}
-          token: '${{ secrets.PLATFORM_REPO_UPDATE_PAT }}' # Sets general GIT credentials up
+          persist-credentials: false
 
       - name: Checkout Wiki Repo
         uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
@@ -38,6 +44,7 @@ jobs:
           repository: ${{ env.wiki_target_repo }}
           path: ${{ env.wiki_target_repo }}
           token: '${{ secrets.PLATFORM_REPO_UPDATE_PAT }}' # Sets general GIT credentials up
+          persist-credentials: false
           ref: master
 
       - name: Configure Local Git
@@ -54,8 +61,18 @@ jobs:
 
       - name: Stage & Push Files Into Wiki Repo
         shell: pwsh
+        env:
+          WIKI_PUSH_TOKEN: ${{ secrets.PLATFORM_REPO_UPDATE_PAT }}
         run: |
           git add .
           git commit -m "$github_commit_message [$GITHUB_ACTOR/${GITHUB_SHA::8}]"
+
+          $auth = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("x-access-token:$($env:WIKI_PUSH_TOKEN)"))
+          Write-Host "::add-mask::$auth"
+          Remove-Item Env:\WIKI_PUSH_TOKEN
+          $env:GIT_CONFIG_COUNT = '1'
+          $env:GIT_CONFIG_KEY_0 = 'http.https://github.com/.extraheader'
+          $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: basic $auth"
           git push
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         working-directory: ${{ env.wiki_target_repo }}
