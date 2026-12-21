@@ -448,8 +448,10 @@ sudo apt-get update
 LogInfo('Install docker - adp-get install docker-ce')
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y 'docker-ce'
 
-LogInfo('Install docker - chmod')
-sudo chmod 666 '/var/run/docker.sock' # All users can read and write but cannot execute the file/folder
+# LogInfo('Install docker - chmod')
+# sudo chmod 666 '/var/run/docker.sock' # All users can read and write but cannot execute the file/folder
+# Disabled because every Linux agent image woudl shop with a world-writable Docker daemon socket.
+# Any local user — including the low-privilege agent account executing untrusted pipeline job steps — could command dockerd (running as root) and start a privileged container mounting the host filesystem, gaining root on every agent built from the image.
 LogInfo('Install docker end')
 
 ###########################
